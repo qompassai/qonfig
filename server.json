@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "ai.qompass/generated-from": {
+        "date": "2026-12-09",
+        "generator": "qonfig card (in-tree generator, from live tools/list)",
+        "sourceCommit": "d6733f6b878f02edc622abb656748018f09ccced"
+      },
+      "ai.qompass/identity": {
+        "github": "https://github.com/qompassai",
+        "publisher": "Qompass AI"
+      }
+    }
+  },
+  "description": "Qonfig: dotfile manager — parse, validate, plan, and apply link/clean/create/shell configs (YAML, JSON, JSONC), with MCP + A2A faces and a 3D TUI.",
+  "name": "ai.qompass/qonfig",
+  "packages": [
+    {
+      "identifier": "qonfig",
+      "registryType": "cargo",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.2.0"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/qompassai/Qonfig"
+  },
+  "title": "Qonfig",
+  "version": "0.2.0",
+  "websiteUrl": "https://github.com/qompassai/Qonfig"
+}

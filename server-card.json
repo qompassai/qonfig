@@ -1,0 +1,148 @@
+{
+  "generatedFrom": {
+    "date": "2026-12-09",
+    "generator": "qonfig card (in-tree generator, from live tools/list)",
+    "sourceCommit": "d6733f6b878f02edc622abb656748018f09ccced"
+  },
+  "name": "Qonfig",
+  "protocolEra": "2026-07-28",
+  "registryName": "ai.qompass/qonfig",
+  "tools": [
+    {
+      "description": "Parse a qonfig config (YAML, JSON, or JSONC) into the unified task model and report its shape: format, task count, per-directive counts. Pass `path` or `text` (+ `format`).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "config_parse"
+    },
+    {
+      "description": "Validate a config without planning or mutating: returns {valid, errors} as data — malformed shapes, unknown directives, duplicate link destinations, empty shell commands. Pass `path` or `text` (+ `format`).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "config_validate"
+    },
+    {
+      "description": "Build the deterministic dry-run plan for a config against a base directory: per-entry link actions (create / already-linked / relink / replace / blocked with reason), dirs to create, broken links a clean would remove, and shell steps (always gated). Mutates nothing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "base_dir": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_dir"
+        ],
+        "type": "object"
+      },
+      "name": "config_plan"
+    },
+    {
+      "description": "Execute the plan for a config against a base directory. Refuses before mutating if any link step is blocked. Shell entries are REFUSED unless `allow_shell` is true — the port never runs shell entries by default.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_shell": {
+            "type": "boolean"
+          },
+          "base_dir": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_dir"
+        ],
+        "type": "object"
+      },
+      "name": "config_apply"
+    },
+    {
+      "description": "Render the config's 3D scene (directive layers in depth, link edges source → destination) from an orbit camera as 24-bit-colour half-block text. Optional azimuth_deg / elevation_deg / distance / cols / rows.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "azimuth_deg": {
+            "type": "number"
+          },
+          "cols": {
+            "type": "number"
+          },
+          "distance": {
+            "type": "number"
+          },
+          "elevation_deg": {
+            "type": "number"
+          },
+          "format": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "scene3d"
+    },
+    {
+      "description": "Positive control: in a throwaway temp dir, write twin YAML + JSONC configs, prove they decode identically, plan and apply against a temp base, verify the link, and prove a shell entry is refused by default. Composes only the proven operations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "selftest"
+    }
+  ],
+  "transport": "stdio",
+  "version": "0.2.0"
+}

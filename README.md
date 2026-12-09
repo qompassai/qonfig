@@ -807,6 +807,33 @@ computer and a beginning's mindset. Huggingface is a good place to start.
 
   
 
+## Rust Port (0.2.0, 2026-12-09)
+
+Qonfig 0.2.0 is a full Rust port of the dotfile manager. One binary
+carries every face over a single dispatch:
+
+- **CLI** — `parse | validate | plan | apply` over YAML, JSON, and JSONC
+  configs (link / clean / create / shell tasks in one unified model).
+  Plans are deterministic dry runs; apply refuses before mutating if any
+  link step is blocked, and shell entries are refused unless explicitly
+  enabled (`--allow-shell` / `allow_shell`).
+- **MCP server** (`qonfig serve`, stdio) — modern era only
+  (protocol era 2026-07-28); six tools: `config_parse`,
+  `config_validate`, `config_plan`, `config_apply`, `scene3d`,
+  `selftest`. Legacy-era initialize is refused.
+- **A2A face** (`qonfig a2a`) — HTTP JSON-RPC; `message/send` tasks name
+  an MCP tool (`{tool, arguments}`) and run over the same dispatch.
+- **3D TUI** (`qonfig tui`) — renders the config as directive layers in
+  depth with link edges, as 24-bit-colour half-block text; `--dump-frame`
+  and `--png PATH` render headlessly.
+
+Derived discovery artefacts (`server.json`, `agent-card.json`,
+`server-card.json`) are generated from the built binary (`qonfig
+server-json` / `qonfig card` / `qonfig server-card`) and gated by a
+derivation diff against the live tools/list. The Python implementation
+remains in-tree as the historical record; the Rust binary is the
+implementation of record from 0.2.0.
+
 ## License
 
 This project is licensed under the [Apache License, Version 2.0](./LICENSE).

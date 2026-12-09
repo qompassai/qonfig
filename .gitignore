@@ -5,3 +5,6 @@
 # Nix flake build outputs
 result
 .direnv/
+
+# Rust build output
+/target/
