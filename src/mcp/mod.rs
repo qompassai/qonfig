@@ -8,6 +8,7 @@
 //! frames the service emits share a single stdout
 //! writer task, so response lines never interleave.
 
+pub mod app;
 pub mod guard;
 pub mod server;
 
