@@ -1,0 +1,78 @@
+{
+  "capabilities": {
+    "extensions": [
+      {
+        "description": "This agent's interface is MCP over stdio, not A2A. The card is a capability manifest and discovery record, not an A2A endpoint declaration; no A2A endpoint exists for this agent. The params carry the invocation facts a client config generator needs to wire this server from the card alone.",
+        "params": {
+          "generatedFrom": {
+            "date": "2026-12-11",
+            "generator": "gunsmith 0.6.0",
+            "sourceCommit": "c1b2cad"
+          },
+          "implementation": "rmcp",
+          "interface": "mcp",
+          "invocation": {
+            "args": [
+              "serve"
+            ],
+            "command": "/opt/qonfig/bin/qonfig",
+            "protocolEra": "2026-07-28",
+            "transport": "stdio"
+          },
+          "registryName": "ai.qompass/qonfig",
+          "tools": [
+            "config_apply",
+            "config_parse",
+            "config_plan",
+            "config_validate",
+            "scene3d",
+            "selftest"
+          ]
+        },
+        "required": false,
+        "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      }
+    ],
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "description": "Dotfile manager (Rust port): parses qonfig configs (YAML, JSON, JSONC) of link / clean / create / shell tasks into one model, validates and plans them deterministically against a base directory, and applies them — shell entries refused unless explicitly enabled. This card is a discovery record and capability manifest; Qonfig speaks MCP over stdio (modern era only, 2026-07-28) and A2A over HTTP JSON-RPC, both over the same dispatch.",
+  "documentationUrl": "https://github.com/qompassai/Qonfig",
+  "name": "Qonfig",
+  "provider": {
+    "organization": "Qompass AI",
+    "url": "https://qompass.ai"
+  },
+  "skills": [
+    {
+      "description": "Parse, validate, plan, and apply qonfig dotfile configs (config_apply, config_parse, config_plan, config_validate).",
+      "id": "config-lifecycle",
+      "name": "Config lifecycle",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Render a config as a 3D graph in 24-bit colour (scene3d, selftest).",
+      "id": "scene-and-selftest",
+      "name": "Scene view and selftest",
+      "tags": [
+        "mcp"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "https://qompass.ai/extensions/mcp-interface/v1",
+      "protocolVersion": "1.0",
+      "url": "/opt/qonfig/bin/qonfig"
+    }
+  ],
+  "version": "0.2.0"
+}

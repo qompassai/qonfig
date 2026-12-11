@@ -2,24 +2,32 @@
   "capabilities": {
     "extensions": [
       {
-        "description": "Qonfig's primary face is an MCP server over stdio (modern era only). The params carry the invocation facts a client-config generator needs to wire the server from the card alone. Qonfig also speaks A2A: the JSON-RPC interface in supportedInterfaces accepts message/send tasks whose data part names an MCP tool ({tool, arguments}); the same operations back both faces.",
+        "description": "This agent's interface is MCP over stdio, not A2A. The card is a capability manifest and discovery record, not an A2A endpoint declaration; no A2A endpoint exists for this agent. The params carry the invocation facts a client config generator needs to wire this server from the card alone.",
         "params": {
           "generatedFrom": {
-            "date": "2026-12-09",
-            "generator": "qonfig card (in-tree generator, from live tools/list)",
-            "sourceCommit": "d6733f6b878f02edc622abb656748018f09ccced"
+            "date": "2026-12-11",
+            "generator": "gunsmith 0.6.0",
+            "sourceCommit": "c1b2cad"
           },
-          "implementation": "mcp",
+          "implementation": "rmcp",
           "interface": "mcp",
           "invocation": {
             "args": [
               "serve"
             ],
-            "command": "qonfig",
+            "command": "/opt/qonfig/bin/qonfig",
             "protocolEra": "2026-07-28",
             "transport": "stdio"
           },
-          "registryName": "ai.qompass/qonfig"
+          "registryName": "ai.qompass/qonfig",
+          "tools": [
+            "config_apply",
+            "config_parse",
+            "config_plan",
+            "config_validate",
+            "scene3d",
+            "selftest"
+          ]
         },
         "required": false,
         "uri": "https://qompass.ai/extensions/mcp-interface/v1"
@@ -43,41 +51,27 @@
   },
   "skills": [
     {
-      "description": "Parse, validate, plan, and apply qonfig dotfile configs (config_parse, config_validate, config_plan, config_apply). Planning is a pure dry run; apply refuses on blocked steps and never runs shell entries unless allow_shell is set.",
+      "description": "Parse, validate, plan, and apply qonfig dotfile configs (config_apply, config_parse, config_plan, config_validate).",
       "id": "config-lifecycle",
       "name": "Config lifecycle",
       "tags": [
-        "dotfiles",
-        "config",
-        "symlink"
-      ],
-      "tools": [
-        "config_parse",
-        "config_validate",
-        "config_plan",
-        "config_apply"
+        "mcp"
       ]
     },
     {
-      "description": "Render a config as a 3D graph in 24-bit colour (scene3d) and run the composed positive control (selftest).",
+      "description": "Render a config as a 3D graph in 24-bit colour (scene3d, selftest).",
       "id": "scene-and-selftest",
       "name": "Scene view and selftest",
       "tags": [
-        "3d",
-        "tui",
-        "verification"
-      ],
-      "tools": [
-        "scene3d",
-        "selftest"
+        "mcp"
       ]
     }
   ],
   "supportedInterfaces": [
     {
-      "protocolBinding": "JSONRPC",
+      "protocolBinding": "https://qompass.ai/extensions/mcp-interface/v1",
       "protocolVersion": "1.0",
-      "url": "http://127.0.0.1:8737/"
+      "url": "/opt/qonfig/bin/qonfig"
     }
   ],
   "version": "0.2.0"

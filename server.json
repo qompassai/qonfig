@@ -5,11 +5,16 @@
       "ai.qompass/generated-from": {
         "date": "2026-12-09",
         "generator": "qonfig card (in-tree generator, from live tools/list)",
-        "sourceCommit": "d6733f6b878f02edc622abb656748018f09ccced"
+        "sourceCommit": "c1b2cad20b9ff88aa05359fa76cc67db636780c7"
       },
       "ai.qompass/identity": {
         "github": "https://github.com/qompassai",
         "publisher": "Qompass AI"
+      },
+      "ai.qompass/qonfig/generated-from": {
+        "date": "2026-12-11",
+        "generator": "gunsmith 0.6.0",
+        "sourceCommit": "c1b2cad"
       }
     }
   },
