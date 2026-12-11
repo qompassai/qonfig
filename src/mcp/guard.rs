@@ -11,7 +11,10 @@
 //! are dropped silently. `server/discover`, `ping`, and
 //! `tools/list` forward to the SDK service (params
 //! normalized to an object, so the typed envelope always
-//! parses); `tools/call` is shape-checked here so a
+//! parses); `resources/list` forwards the same way, and
+//! `resources/read` is shape-checked here (a string `uri`
+//! must be present) so a malformed read refuses with the
+//! exact `-32602` message; `tools/call` is shape-checked here so a
 //! malformed call refuses with the exact `-32602` message
 //! instead of dying inside the SDK's typed parser. The
 //! SDK handler additionally pins its supported versions
@@ -96,7 +99,13 @@ pub fn classify(line: &[u8]) -> Action {
                 .map_or(Value::Null, |v| Value::String(v.to_string()));
             Action::Respond(unsupported_version_frame(id, requested))
         }
-        "server/discover" | "ping" | "tools/list" => Action::Forward(normalize_params(value)),
+        "server/discover" | "ping" | "tools/list" | "resources/list" => {
+            Action::Forward(normalize_params(value))
+        }
+        "resources/read" => match validate_read(object) {
+            Ok(()) => Action::Forward(value),
+            Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
+        },
         "tools/call" => match validate_call(object) {
             Ok(()) => Action::Forward(value),
             Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, &message)),
@@ -116,6 +125,21 @@ fn normalize_params(mut value: Value) -> Value {
         }
     }
     value
+}
+
+/// Shape-check a `resources/read` frame: params must carry
+/// a non-empty string `uri`, or the read is refused here
+/// with the baseline `-32602` instead of dying inside the
+/// SDK's typed parser. A well-shaped read forwards
+/// untouched; the handler owns the unknown-URI refusal.
+fn validate_read(object: &Map<String, Value>) -> Result<(), String> {
+    let Some(params) = object.get("params").and_then(Value::as_object) else {
+        return Err("resources/read requires a uri".to_string());
+    };
+    match params.get("uri") {
+        Some(Value::String(uri)) if !uri.is_empty() => Ok(()),
+        _ => Err("resources/read requires a uri".to_string()),
+    }
 }
 
 /// Shape-check a `tools/call` frame: a tool name must be
@@ -175,7 +199,7 @@ mod tests {
 
     #[test]
     fn unknown_method_is_method_not_found() {
-        match classify(br#"{"jsonrpc":"2.0","id":9,"method":"resources/list"}"#) {
+        match classify(br#"{"jsonrpc":"2.0","id":9,"method":"prompts/list"}"#) {
             Action::Respond(frame) => {
                 assert_eq!(frame["error"]["code"], json!(METHOD_NOT_FOUND));
             }
@@ -190,6 +214,49 @@ mod tests {
                 assert_eq!(frame["params"], json!({}));
             }
             other => panic!("expected Forward, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn resources_list_forwards_with_normalized_params() {
+        match classify(br#"{"jsonrpc":"2.0","id":7,"method":"resources/list"}"#) {
+            Action::Forward(frame) => {
+                assert_eq!(frame["params"], json!({}));
+            }
+            other => panic!("expected Forward, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn well_shaped_read_forwards_untouched() {
+        let line =
+            br#"{"jsonrpc":"2.0","id":8,"method":"resources/read","params":{"uri":"ui://qonfig/config-plan"}}"#;
+        match classify(line) {
+            Action::Forward(frame) => {
+                assert_eq!(frame["params"]["uri"], json!("ui://qonfig/config-plan"));
+            }
+            other => panic!("expected Forward, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn uri_less_reads_are_invalid_params_here() {
+        for line in [
+            br#"{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{}}"#.as_slice(),
+            br#"{"jsonrpc":"2.0","id":1,"method":"resources/read"}"#.as_slice(),
+            br#"{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":7}}"#.as_slice(),
+            br#"{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":""}}"#.as_slice(),
+        ] {
+            match classify(line) {
+                Action::Respond(frame) => {
+                    assert_eq!(frame["error"]["code"], json!(INVALID_PARAMS));
+                    assert_eq!(
+                        frame["error"]["message"],
+                        json!("resources/read requires a uri")
+                    );
+                }
+                other => panic!("expected Respond, got {other:?}"),
+            }
         }
     }
 
