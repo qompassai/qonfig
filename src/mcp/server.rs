@@ -25,7 +25,7 @@ use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ExtensionCapabilities,
     Implementation, InitializeResult, ListResourcesResult, ListToolsResult, PaginatedRequestParams,
     ProtocolVersion, ReadResourceRequestParams, ReadResourceResult, ResourceContents,
-    ServerCapabilities, Tool,
+    ServerCapabilities, Tool, ToolAnnotations,
 };
 use rmcp::service::RequestContext;
 use rmcp::{ErrorData, RoleServer, ServerHandler};
@@ -45,6 +45,35 @@ const INSTRUCTIONS: &str = "Qonfig — the estate's dotfile manager, Rust port. 
     allow_shell=true. Qonfig's own state follows XDG; the files it manages are the user's \
     declared link destinations — its subject matter, not its own state.";
 
+/// The fleet tool-annotation idiom: every tool carries a title and
+/// all four behaviour hints, classified from the dispatch handlers.
+/// The parse / validate / plan / scene tools mutate nothing.
+/// `config_apply` is destructive — its Replace and Clean steps
+/// delete existing files and links (a Replace of a directory
+/// removes the tree) — and not idempotent, because enabled shell
+/// steps re-execute on every apply. `selftest` is not read-only:
+/// it performs a real write + apply inside a throwaway temp tree
+/// (fully cleaned up, so the net effect is nil and repeats are
+/// equivalent). All tools are closed-world (local files only).
+fn annotations_for(name: &str) -> ToolAnnotations {
+    let (title, read_only, destructive, idempotent) = match name {
+        "config_parse" => ("Parse config", true, false, true),
+        "config_validate" => ("Validate config", true, false, true),
+        "config_plan" => ("Plan config", true, false, true),
+        "config_apply" => ("Apply config", false, true, false),
+        "scene3d" => ("Render config scene (3D)", true, false, true),
+        "selftest" => ("Run self-test", false, false, true),
+        _ => ("Qonfig tool", true, false, true),
+    };
+    ToolAnnotations::from_raw(
+        Some(title.to_owned()),
+        Some(read_only),
+        Some(destructive),
+        Some(idempotent),
+        Some(false),
+    )
+}
+
 /// The tool catalog, built from the one source in
 /// `crate::dispatch` so the card can never drift from it.
 fn tool_definitions() -> Vec<Tool> {
@@ -52,6 +81,7 @@ fn tool_definitions() -> Vec<Tool> {
         .into_iter()
         .map(|(name, description, input_schema)| {
             let mut tool = Tool::default();
+            tool.annotations = Some(annotations_for(name));
             if name == "config_plan" {
                 tool.meta = Some(app::tool_ui_meta());
             }
