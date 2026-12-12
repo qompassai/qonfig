@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "qonfig": {
+      "command": "/opt/qonfig/bin/qonfig",
+      "args": [
+        "serve"
+      ]
+    }
+  }
+}
