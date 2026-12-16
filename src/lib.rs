@@ -27,4 +27,5 @@ pub mod parse;
 pub mod plan;
 pub mod render;
 pub mod scene;
+pub mod server_config;
 pub mod tui;

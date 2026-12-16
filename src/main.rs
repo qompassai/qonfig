@@ -26,7 +26,7 @@ struct Args {
     base: Option<String>,
     format: Option<String>,
     allow_shell: bool,
-    bind: String,
+    bind: Option<String>,
     dump_frame: bool,
     png: Option<String>,
     png_scale: usize,
@@ -45,7 +45,7 @@ impl Default for Args {
             base: None,
             format: None,
             allow_shell: false,
-            bind: "127.0.0.1:8737".to_string(),
+            bind: None,
             dump_frame: false,
             png: None,
             png_scale: 6,
@@ -74,7 +74,7 @@ fn parse_args(argv: &[String]) -> QfgResult<Args> {
             "-d" | "--base" | "--base-directory" => args.base = Some(take(&mut i)?),
             "--format" => args.format = Some(take(&mut i)?),
             "--allow-shell" => args.allow_shell = true,
-            "--bind" => args.bind = take(&mut i)?,
+            "--bind" => args.bind = Some(take(&mut i)?),
             "--dump-frame" => args.dump_frame = true,
             "--png" => args.png = Some(take(&mut i)?),
             "--png-scale" => {
@@ -210,7 +210,10 @@ fn run(args: Args) -> QfgResult<()> {
                 .map_err(|e| QfgError::io(format!("cannot start runtime: {e}")))?;
             runtime.block_on(qonfig::mcp::run())
         }
-        Some("a2a") => qonfig::a2a::run(&args.bind),
+        Some("a2a") => {
+            let bind = qonfig::server_config::resolve_bind(args.bind.as_deref())?;
+            qonfig::a2a::run(&bind)
+        }
         Some("tui") => {
             let config = load_for_tui(&args)?;
             let camera = camera(&args);
