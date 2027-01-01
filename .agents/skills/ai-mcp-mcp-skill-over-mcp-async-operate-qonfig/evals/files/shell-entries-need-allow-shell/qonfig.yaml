@@ -1,0 +1,6 @@
+link:
+  ~/.config/demo/app.conf:
+    - app.conf
+shell:
+  - command: mkdir -p ~/.local/share/demo && touch ~/.local/share/demo/.stamp
+    description: first-run setup stamp

@@ -1,0 +1,5 @@
+{
+  // twin of qonfig.yaml - same decoded model
+  "defaults": {"link": {"create": true}},
+  "link": {"~/.config/demo/app.conf": ["app.conf"]}
+}

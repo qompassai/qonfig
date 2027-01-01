@@ -1,0 +1,5 @@
+link:
+  ~/.config/demo/app.conf:
+    - app.conf
+create:
+  - ~/.local/share/demo

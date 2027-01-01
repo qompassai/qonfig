@@ -1,0 +1,5 @@
+link:
+  ~/.config/demo/app.conf:
+    - app.conf
+  ~/.local/share/demo/data.toml:
+    - data.toml

@@ -1,0 +1,11 @@
+defaults:
+  link:
+    create: true
+link:
+  ~/.config/demo/skipped.conf: null
+  ~/.config/demo/ok.conf:
+    - ok.conf
+  ~/.config/demo/outside.conf:
+    - /etc/hostname
+clean:
+  - ~/.config/demo
