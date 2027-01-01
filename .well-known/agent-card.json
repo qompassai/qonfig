@@ -5,8 +5,8 @@
         "description": "This agent's interface is MCP over stdio, not A2A. The card is a capability manifest and discovery record, not an A2A endpoint declaration; no A2A endpoint exists for this agent. The params carry the invocation facts a client config generator needs to wire this server from the card alone.",
         "params": {
           "generatedFrom": {
-            "date": "2026-12-11",
-            "generator": "gunsmith 0.6.0",
+            "date": "2027-01-01",
+            "generator": "gunsmith 0.17.0",
             "sourceCommit": "c1b2cad"
           },
           "implementation": "rmcp",
@@ -31,6 +31,17 @@
         },
         "required": false,
         "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      },
+      {
+        "description": "This agent serves one MCP Apps surface: the config plan, rendered at read time from the live server state and linked from the config_plan tool via _meta.ui.resourceUri. Clients without the extension lose nothing; the tool's text result is identical either way.",
+        "params": {
+          "mimeTypes": [
+            "text/html;profile=mcp-app"
+          ],
+          "resourceUri": "ui://qonfig/config-plan"
+        },
+        "required": false,
+        "uri": "io.modelcontextprotocol/ui"
       }
     ],
     "pushNotifications": false,
